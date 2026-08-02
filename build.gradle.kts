@@ -31,3 +31,16 @@ tasks {
         filteringCharset = "UTF-8"
     }
 }
+
+tasks.register<Copy>("copyPlugin") {
+
+    dependsOn(tasks.jar)
+
+    from(tasks.jar.get().archiveFile)
+
+    into("C:/MC_Server/plugins")
+}
+
+tasks.build {
+    finalizedBy("copyPlugin")
+}

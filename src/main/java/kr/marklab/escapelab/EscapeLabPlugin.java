@@ -1,58 +1,56 @@
 package kr.marklab.escapelab;
 
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
+import kr.marklab.escapelab.command.EscapeCommand;
+import kr.marklab.escapelab.listener.PuzzleListener;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
-import kr.marklab.escapelab.dungeon.RoomBuilder;
 
+/**
+ * EscapeLab 플러그인 메인 클래스
+ */
 public final class EscapeLabPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        getLogger().info("마크연구소 EscapeLab 플러그인이 활성화되었습니다.");
+
+        getLogger().info("=================================");
+        getLogger().info(" EscapeLab 플러그인 활성화");
+        getLogger().info("=================================");
+
+        registerCommands();
+        registerListeners();
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("마크연구소 EscapeLab 플러그인이 종료되었습니다.");
+
+        getLogger().info("=================================");
+        getLogger().info(" EscapeLab 플러그인 비활성화");
+        getLogger().info("=================================");
     }
 
-    @Override
-    public boolean onCommand(
-            @NotNull CommandSender sender,
-            @NotNull Command command,
-            @NotNull String label,
-            @NotNull String[] args
-    ) {
-        if (!command.getName().equalsIgnoreCase("escapelab")) {
-            return false;
+    /**
+     * 명령어 등록
+     */
+    private void registerCommands() {
+
+        PluginCommand command = getCommand("escapelab");
+
+        if (command == null) {
+            getLogger().severe("plugin.yml에 escapelab 명령어가 없습니다.");
+            return;
         }
 
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("이 명령어는 게임 안에서 실행해 주세요.");
-            return true;
-        }
-
-        World world = player.getWorld();
-
-        int x = player.getLocation().getBlockX() + 20;
-        int z = player.getLocation().getBlockZ();
-
-        int y = world.getHighestBlockYAt(x, z);
-
-        Location start = new Location(world, x, y + 1, z);
-
-        RoomBuilder roomBuilder = new RoomBuilder();
-        roomBuilder.buildStartRoom(start);
-
-        player.sendMessage("§aEscapeLab 시작 방 생성!");
-
-        return true;
+        command.setExecutor(new EscapeCommand());
     }
 
+    /**
+     * 이벤트 리스너 등록
+     */
+    private void registerListeners() {
+
+        getServer().getPluginManager().registerEvents(
+                new PuzzleListener(),
+                this);
+    }
 }
